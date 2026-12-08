@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COD Profit Calculator</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:460px;margin:auto;padding:16px}
+label{display:flex;justify-content:space-between;margin:8px 0;gap:12px}
+input{width:110px;padding:6px}
+#out{border-top:2px solid;margin-top:16px;padding-top:8px;line-height:1.8}
+</style></head><body>
+<h1>COD Profit Calculator</h1>
+<div id="in"></div><div id="out"></div>
+<script>
+const F=[["leads","Commandes (leads)",100],["conf","Taux de confirmation %",60],["liv","Taux de livraison %",60],["prix","Prix de vente",299],["cout","Coût produit",80],["ship","Livraison par colis livré",35],["ret","Frais par retour",10],["call","Coût confirmation par lead",3],["ads","Ad spend",3000]];
+const box=document.getElementById("in"),out=document.getElementById("out");
+box.innerHTML=F.map(([id,t,v])=>`<label>${t}<input id="${id}" type="number" min="0" value="${v}"></label>`).join("");
+function calc(){
+  const v={};F.forEach(([id])=>v[id]=Math.max(0,+document.getElementById(id).value||0));
+  const confirmed=v.leads*Math.min(v.conf,100)/100, delivered=confirmed*Math.min(v.liv,100)/100, returned=confirmed-delivered;
+  const margin=delivered*(v.prix-v.cout-v.ship)-returned*v.ret-v.leads*v.call;
+  const profit=margin-v.ads, f=n=>n.toFixed(2);
+  out.innerHTML=`Colis livrés: <b>${f(delivered)}</b><br>Chiffre d'affaires: <b>${f(delivered*v.prix)}</b><br>Profit net: <b style="color:${profit>=0?"green":"red"}">${f(profit)}</b><br>Breakeven CPL (max par lead): <b>${v.leads?f(margin/v.leads):"-"}</b><br>Breakeven CPA (max par colis livré): <b>${delivered?f(margin/delivered):"-"}</b>`;
+}
+box.addEventListener("input",calc);calc();
+</script></body></html>
